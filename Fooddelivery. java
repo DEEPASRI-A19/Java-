@@ -1,0 +1,291 @@
+QUESTION 10: Food Delivery Platform – Specification Document 
+Problem Statement 
+Implement a console app to manage restaurants, menus, customers, carts, orders, 
+payments, and delivery tracking.
+Class Requirements 
+1. Restaurant
+2. MenuItem
+3. Customer
+4. Cart
+5. CartItem
+6. Order
+7. Delivery
+Business Rules 
+1. Only available menu items can be added to cart.
+2. Order total depends on items, fees, and taxes.
+3. Payment status must be successful before dispatch.
+4. Delivery status progresses through defined stages.
+5. Restaurant inventory (optional) updates on order confirmation.
+Console Interface Requirements 
+• Add Restaurant / Add Menu Item / Create Cart / Place Order / Update Delivery 
+Status / Display Restaurants & Menus / Exit
+Expected Output Behavior 
+•Order receipt; delivery status timeline; (optional) updated item availability
+Questions for Students: 
+1. Draw the UML Class Diagram for the system.
+2. Implement the classes with the necessary data members and methods for system 
+functionality and business rules.
+3. Use encapsulation, inheritance, aggregation, and polymorphism wherever 
+required.
+4. Implement the main method for a menu-driven system.
+SOURCE CODE: 
+import java.util.*;
+class MenuItem {
+private int id;
+private String name;
+private double price;
+private boolean available;
+public MenuItem(int id, String name, double price, boolean available) {
+ this.id = id;
+ this.name = name;
+ this.price = price; 
+this.available = available;
+}
+public double getPrice() { return price; } public 
+boolean isAvailable() { return available; } public
+void setAvailable(boolean available) { 
+this.available = available; }
+@Override
+public String toString() {
+ return id + ". " + name + " - Rs." + price + (available ? " (Available)" : " (Not 
+Available)");
+}
+}
+class Restaurant {
+private int id;
+private String name; private 
+List<MenuItem> menu; private 
+int nextMenuItemId = 1;
+public Restaurant(int id, String name) {
+ this.id = id;
+ this.name = name; 
+this.menu = new ArrayList<>();
+}
+public void addMenuItem(String name, double price) { 
+menu.add(new MenuItem(nextMenuItemId++, name, price, true));
+}
+public List<MenuItem> getMenu() { return menu; }
+public void displayMenu() {
+ System.out.println("Menu of " + name + ":"); 
+for (MenuItem m : menu) {
+ System.out.println(m);
+ }
+}
+}
+class Customer {
+private int id;
+private String name;
+public Customer(int id, String name) {
+ this.id = id;
+ this.name = name;
+}
+public String getName() { return name; }
+}
+class CartItem { private 
+MenuItem menuItem;
+private int quantity;
+public CartItem(MenuItem menuItem, int quantity) { 
+this.menuItem = menuItem;
+ this.quantity = quantity;
+}
+public double getSubtotal() { return 
+menuItem.getPrice() * quantity;
+}
+@Override
+public String toString() { return menuItem.toString() + " x " + quantity 
++ " = Rs." + getSubtotal();
+}
+}
+class Cart {
+private int id;
+private Customer customer;
+private List<CartItem> items; public 
+Cart(int id, Customer customer) {
+this.id = id;
+ this.customer = customer; 
+this.items = new ArrayList<>();
+}
+public void addItem(MenuItem item, int qty) {
+ if (item.isAvailable()) { 
+items.add(new CartItem(item, qty));
+ } else {
+ System.out.println("Item not available!");
+ }
+}
+public double getTotal() { double total = 0; 
+for (CartItem ci : items) total += ci.getSubtotal(); 
+return total + (0.05 * total); // 5% tax
+}
+public List<CartItem> getItems() { return items; }
+}
+class Order {
+private int id; 
+private Cart cart;
+private double total;
+private String status;
+public Order(int id, Cart cart) {
+ this.id = id; this.cart = cart; 
+this.total = cart.getTotal(); 
+this.status = "Pending Payment";
+}
+public boolean confirmPayment() {
+ this.status = "Paid"; 
+return true;
+}
+public void generateReceipt() {
+ System.out.println("---- Order Receipt ----"); 
+for (CartItem ci : cart.getItems()) {
+ System.out.println(ci);
+ }
+ System.out.println("Total: Rs." + total);
+ System.out.println("Status: " + status);
+}
+public String getStatus() { return status; }
+class Delivery {
+private int id;
+private Order order;
+private String status;
+public Delivery(int id, Order order) {
+ this.id = id;
+ this.order = order; 
+this.status = "Preparing";
+}
+public void updateStatus(String status) {
+ this.status = status;
+}
+public void trackStatus() {
+ System.out.println("Delivery Status: " + status);
+}
+}
+public class FoodDeliveryApp { public 
+static void main(String[] args) {
+ Scanner sc = new Scanner(System.in);
+ List<Restaurant> restaurants = new ArrayList<>();
+ Customer customer = new Customer(1, "Alice");
+ Cart cart = null;
+ Order order = null;
+ Delivery delivery = null;
+ while (true) {
+ System.out.println("\n--- Food Delivery Console ---");
+ System.out.println("1. Add Restaurant");
+ System.out.println("2. Add Menu Item");
+ System.out.println("3. Display Restaurants & Menus");
+ System.out.println("4. Create Cart & Add Items");
+ System.out.println("5. Place Order");
+ System.out.println("6. Update Delivery Status");
+ System.out.println("7. Exit"); 
+System.out.print("Choose: "); int 
+choice = sc.nextInt(); 
+sc.nextLine(); // consume newline
+ switch (choice) {
+ case 1:
+ System.out.print("Restaurant Name: "); String rname 
+= sc.nextLine(); restaurants.add(new 
+Restaurant(restaurants.size() + 1, rname));
+ break; 
+case 2:
+ if (restaurants.isEmpty()) {
+ System.out.println("No restaurants available!");
+ break;
+ }
+ System.out.print("Choose Restaurant ID: ");
+ int rid = sc.nextInt() - 1; 
+sc.nextLine(); if (rid < 0 || rid >= 
+restaurants.size()) { 
+System.out.println("Invalid Restaurant ID!");
+ break;
+ }
+ System.out.print("Item Name: ");
+ String iname = sc.nextLine(); 
+System.out.print("Price: "); double price = 
+sc.nextDouble(); 
+restaurants.get(rid).addMenuItem(iname, price);
+ break; 
+case 3:
+ for (Restaurant r : restaurants) r.displayMenu();
+break;
+ case 4:
+ cart = new Cart(1, customer); for 
+(Restaurant r : restaurants) r.displayMenu(); 
+System.out.print("Enter Restaurant ID: ");
+ int resId = sc.nextInt() - 1; if (resId < 
+0 || resId >= restaurants.size()) { 
+System.out.println("Invalid Restaurant ID!");
+ break;
+ }
+ List<MenuItem> menu = restaurants.get(resId).getMenu(); 
+System.out.print("Enter Menu Item ID: ");
+ int mid = sc.nextInt(); MenuItem 
+selectedItem = null; for (MenuItem item : 
+menu) { if 
+(item.toString().startsWith(mid + ".")) { 
+selectedItem = item;
+ break;
+ }
+ }
+ if (selectedItem == null) {
+ System.out.println("Invalid Menu Item ID!");
+ break;
+ }
+ System.out.print("Quantity: ");
+int qty = sc.nextInt();
+ cart.addItem(selectedItem, qty);
+ break; 
+case 5:
+ if (cart == null || cart.getItems().isEmpty()) { 
+System.out.println("Cart is empty!");
+ break;
+ }
+ order = new Order(1, cart); 
+.confirmPayment(); 
+order.generateReceipt(); delivery 
+= new Delivery(1, order);
+ break; 
+case 6:
+ if (delivery != null) {
+ System.out.print("Enter New Delivery Status: "); 
+String dstatus = sc.nextLine(); 
+delivery.updateStatus(dstatus); delivery.trackStatus();
+ } else {
+ System.out.println("No active delivery!");
+ }
+ break; 
+case 7:
+ System.out.println("Exiting...");
+return;
+ default:
+ System.out.println("Invalid choice!");
+}
+
+output
+
+Food Delivery Console
+ Add Restaurant
+ 2. Add Menu Item
+  3. Display Restaurants & Menus
+  4. Create Cart & Add Items
+  5 Place Order
+  6. Update Delivery Status
+  7. Exit Restaurant Name: DEEPASRI RESTAURANT 
+  Choose: 1 
+  Food Delivery Console 
+  1. Add Restaurant
+  2.  Add Menu Item
+  3. Display Restaurants & Menus
+  4. Create Cart & Add Items
+  5. Place Order
+  6. Update Delivery Status
+  7. Exit Choose: 2
+  8. Choose. 2
+  Restaurant ID: 1
+ Item Name: CHEESE PIZZA Price: 299
+ Food Delivery Console
+1. Add Restaurant
+2. Add Menu Item
+3. Display Restaurants & Menus
+4. Create Cart & Add Items
+5. Place Order
+6. Update Delivery Status
+ 7. Exit Choose: 2
+ 8. Choose Restaurant ID: 1
+ 9. Item Name: VEG PIZZA 
